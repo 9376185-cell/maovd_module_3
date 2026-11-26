@@ -1,0 +1,711 @@
+{
+  "trained_at": "2026-11-26 15:05:00",
+  "dataset_version": "CC_GENERAL.csv (rows=1505, clean=1500)",
+  "feature_columns": [
+    "BALANCE",
+    "PURCHASES",
+    "ONEOFF_PURCHASES",
+    "INSTALLMENTS_PURCHASES",
+    "CASH_ADVANCE",
+    "PURCHASES_FREQUENCY",
+    "CASH_ADVANCE_FREQUENCY",
+    "PURCHASES_TRX",
+    "CREDIT_LIMIT",
+    "PAYMENTS",
+    "MINIMUM_PAYMENTS",
+    "PRC_FULL_PAYMENT"
+  ],
+  "model_files": {
+    "kmeans": {
+      "model_file": "saved_models\\kmeans_model.joblib"
+    },
+    "dbscan": {
+      "model_file": "saved_models\\dbscan_model.joblib"
+    },
+    "consensus": {
+      "model_file": "saved_models\\consensus_model.joblib"
+    },
+    "bootstrap": {
+      "model_file": "saved_models\\bootstrap_model.joblib"
+    },
+    "ae_kmeans": {
+      "model_file": "saved_models\\ae_kmeans_model.joblib",
+      "weights_file": "saved_models\\ae_kmeans_weights.pt"
+    },
+    "dec": {
+      "model_file": "saved_models\\dec_model.joblib",
+      "weights_file": "saved_models\\dec_weights.pt"
+    }
+  },
+  "metrics_table": [
+    {
+      "key": "kmeans",
+      "name": "K-Means",
+      "category": "Традиційна",
+      "description": "Центроїдна кластеризація з мінімізацією внутрішньокластерної дисперсії.",
+      "params": {
+        "n_clusters": 4,
+        "init": "k-means++",
+        "random_state": 42
+      },
+      "train_metrics": {
+        "n_clusters_found": 4,
+        "noise_points": 0,
+        "silhouette": 0.51,
+        "davies_bouldin": 0.8698,
+        "calinski_harabasz": 1739.96
+      },
+      "test_metrics": {
+        "n_clusters_found": 4,
+        "noise_points": 0,
+        "silhouette": 0.5152,
+        "davies_bouldin": 0.8343,
+        "calinski_harabasz": 423.12
+      }
+    },
+    {
+      "key": "dbscan",
+      "name": "DBSCAN",
+      "category": "Традиційна",
+      "description": "Щільнісна кластеризація; автоматично виділяє ядра кластерів та шумові викиди (-1).",
+      "params": {
+        "eps": 2.1,
+        "min_samples": 8
+      },
+      "train_metrics": {
+        "n_clusters_found": 3,
+        "noise_points": 9,
+        "silhouette": 0.5889,
+        "davies_bouldin": 0.6155,
+        "calinski_harabasz": 1940.81
+      },
+      "test_metrics": {
+        "n_clusters_found": 3,
+        "noise_points": 0,
+        "silhouette": 0.573,
+        "davies_bouldin": 0.6501,
+        "calinski_harabasz": 449.63
+      }
+    },
+    {
+      "key": "consensus",
+      "name": "Consensus Clustering (K-Means+DBSCAN+GMM)",
+      "category": "Ансамблева",
+      "description": "Побудова матриці спільної належності (Co-association Matrix) за 3 базовими алгоритмами.",
+      "params": {
+        "n_clusters": 4,
+        "dbscan_eps": 2.1,
+        "random_state": 42
+      },
+      "train_metrics": {
+        "n_clusters_found": 4,
+        "noise_points": 0,
+        "silhouette": 0.51,
+        "davies_bouldin": 0.8698,
+        "calinski_harabasz": 1739.96
+      },
+      "test_metrics": {
+        "n_clusters_found": 4,
+        "noise_points": 0,
+        "silhouette": 0.5152,
+        "davies_bouldin": 0.8343,
+        "calinski_harabasz": 423.12
+      }
+    },
+    {
+      "key": "bootstrap",
+      "name": "Bootstrap Aggregated Clustering",
+      "category": "Ансамблева",
+      "description": "Багаторазова кластеризація на bootstrap-підвибірках із голосуванням за попарну належність.",
+      "params": {
+        "n_clusters": 4,
+        "n_estimators": 12,
+        "sample_ratio": 0.8
+      },
+      "train_metrics": {
+        "n_clusters_found": 4,
+        "noise_points": 0,
+        "silhouette": 0.5101,
+        "davies_bouldin": 0.8695,
+        "calinski_harabasz": 1739.93
+      },
+      "test_metrics": {
+        "n_clusters_found": 4,
+        "noise_points": 0,
+        "silhouette": 0.5152,
+        "davies_bouldin": 0.8343,
+        "calinski_harabasz": 423.12
+      }
+    },
+    {
+      "key": "ae_kmeans",
+      "name": "Autoencoder + K-Means",
+      "category": "Нейромережева",
+      "description": "Стиснення ознак глибоким автоенкодером (MSE + Adam) із кластеризацією латентного простору.",
+      "params": {
+        "n_clusters": 4,
+        "latent_dim": 4,
+        "epochs": 30,
+        "optimizer": "Adam"
+      },
+      "train_metrics": {
+        "n_clusters_found": 4,
+        "noise_points": 0,
+        "silhouette": 0.5025,
+        "davies_bouldin": 0.8663,
+        "calinski_harabasz": 1649.24
+      },
+      "test_metrics": {
+        "n_clusters_found": 4,
+        "noise_points": 0,
+        "silhouette": 0.5079,
+        "davies_bouldin": 0.8434,
+        "calinski_harabasz": 402.92
+      }
+    },
+    {
+      "key": "dec",
+      "name": "Deep Embedded Clustering (DEC)",
+      "category": "Нейромережева",
+      "description": "Спільна оптимізація латентного простору автоенкодера та центрів кластерів за KL-дивергенцією.",
+      "params": {
+        "n_clusters": 4,
+        "latent_dim": 4,
+        "epochs": 30,
+        "loss": "KL-Divergence + MSE"
+      },
+      "train_metrics": {
+        "n_clusters_found": 4,
+        "noise_points": 0,
+        "silhouette": 0.51,
+        "davies_bouldin": 0.8745,
+        "calinski_harabasz": 1734.74
+      },
+      "test_metrics": {
+        "n_clusters_found": 4,
+        "noise_points": 0,
+        "silhouette": 0.5152,
+        "davies_bouldin": 0.8343,
+        "calinski_harabasz": 423.12
+      }
+    }
+  ],
+  "profiles_by_model": {
+    "kmeans": {
+      "0": {
+        "cluster_id": 0,
+        "title": "Клієнти з високим залишком заборгованості та зняттям готівки",
+        "count": 281,
+        "share": 23.4,
+        "description": "Значний баланс заборгованості, часте використання кредитних коштів у готівковій формі.",
+        "means": {
+          "BALANCE": 4644.2,
+          "PURCHASES": 352.77,
+          "ONEOFF_PURCHASES": 203.84,
+          "INSTALLMENTS_PURCHASES": 148.93,
+          "CASH_ADVANCE": 2921.92,
+          "PURCHASES_FREQUENCY": 0.21,
+          "CASH_ADVANCE_FREQUENCY": 0.57,
+          "PURCHASES_TRX": 5.79,
+          "CREDIT_LIMIT": 6937.52,
+          "PAYMENTS": 1407.46,
+          "MINIMUM_PAYMENTS": 1617.25,
+          "PRC_FULL_PAYMENT": 0.06
+        }
+      },
+      "1": {
+        "cluster_id": 1,
+        "title": "Преміальні активні покупці",
+        "count": 226,
+        "share": 18.8,
+        "description": "Високий обсяг і частота покупок, великий кредитний ліміт та висока частка повного погашення.",
+        "means": {
+          "BALANCE": 2149.01,
+          "PURCHASES": 6427.82,
+          "ONEOFF_PURCHASES": 4033.01,
+          "INSTALLMENTS_PURCHASES": 2394.81,
+          "CASH_ADVANCE": 250.02,
+          "PURCHASES_FREQUENCY": 0.91,
+          "CASH_ADVANCE_FREQUENCY": 0.08,
+          "PURCHASES_TRX": 57.16,
+          "CREDIT_LIMIT": 12671.85,
+          "PAYMENTS": 6870.46,
+          "MINIMUM_PAYMENTS": 604.27,
+          "PRC_FULL_PAYMENT": 0.8
+        }
+      },
+      "2": {
+        "cluster_id": 2,
+        "title": "Клієнти з низькою або нерегулярною активністю",
+        "count": 355,
+        "share": 29.6,
+        "description": "Невеликий залишок на рахунку, низька частота операцій і мінімальні обсяги платежів.",
+        "means": {
+          "BALANCE": 185.0,
+          "PURCHASES": 118.69,
+          "ONEOFF_PURCHASES": 69.59,
+          "INSTALLMENTS_PURCHASES": 49.1,
+          "CASH_ADVANCE": 60.33,
+          "PURCHASES_FREQUENCY": 0.13,
+          "CASH_ADVANCE_FREQUENCY": 0.06,
+          "PURCHASES_TRX": 3.06,
+          "CREDIT_LIMIT": 1798.87,
+          "PAYMENTS": 230.19,
+          "MINIMUM_PAYMENTS": 108.72,
+          "PRC_FULL_PAYMENT": 0.09
+        }
+      },
+      "3": {
+        "cluster_id": 3,
+        "title": "Активні регулярні користувачі",
+        "count": 338,
+        "share": 28.2,
+        "description": "Висока частота безготівкових покупок у розстрочку та одноразових оплат при помірному балансі.",
+        "means": {
+          "BALANCE": 927.46,
+          "PURCHASES": 2447.03,
+          "ONEOFF_PURCHASES": 1326.56,
+          "INSTALLMENTS_PURCHASES": 1120.47,
+          "CASH_ADVANCE": 121.99,
+          "PURCHASES_FREQUENCY": 0.85,
+          "CASH_ADVANCE_FREQUENCY": 0.07,
+          "PURCHASES_TRX": 33.59,
+          "CREDIT_LIMIT": 5188.32,
+          "PAYMENTS": 2617.5,
+          "MINIMUM_PAYMENTS": 424.02,
+          "PRC_FULL_PAYMENT": 0.36
+        }
+      }
+    },
+    "dbscan": {
+      "-1": {
+        "cluster_id": -1,
+        "title": "Аномальні / шумові клієнти (Outliers)",
+        "count": 9,
+        "share": 0.8,
+        "description": "Клієнти з нетиповою фінансовою активністю, виявлені алгоритмом DBSCAN.",
+        "means": {
+          "BALANCE": 2639.95,
+          "PURCHASES": 835.97,
+          "ONEOFF_PURCHASES": 174.41,
+          "INSTALLMENTS_PURCHASES": 661.57,
+          "CASH_ADVANCE": 1088.74,
+          "PURCHASES_FREQUENCY": 0.53,
+          "CASH_ADVANCE_FREQUENCY": 0.28,
+          "PURCHASES_TRX": 20.56,
+          "CREDIT_LIMIT": 7102.65,
+          "PAYMENTS": 2969.18,
+          "MINIMUM_PAYMENTS": 365.48,
+          "PRC_FULL_PAYMENT": 0.3
+        }
+      },
+      "0": {
+        "cluster_id": 0,
+        "title": "Клієнти з високим залишком заборгованості та зняттям готівки",
+        "count": 277,
+        "share": 23.1,
+        "description": "Значний баланс заборгованості, часте використання кредитних коштів у готівковій формі.",
+        "means": {
+          "BALANCE": 4642.45,
+          "PURCHASES": 352.67,
+          "ONEOFF_PURCHASES": 203.19,
+          "INSTALLMENTS_PURCHASES": 149.49,
+          "CASH_ADVANCE": 2930.87,
+          "PURCHASES_FREQUENCY": 0.21,
+          "CASH_ADVANCE_FREQUENCY": 0.57,
+          "PURCHASES_TRX": 5.8,
+          "CREDIT_LIMIT": 6922.21,
+          "PAYMENTS": 1405.1,
+          "MINIMUM_PAYMENTS": 1635.92,
+          "PRC_FULL_PAYMENT": 0.05
+        }
+      },
+      "1": {
+        "cluster_id": 1,
+        "title": "Клієнти з низькою або нерегулярною активністю",
+        "count": 353,
+        "share": 29.4,
+        "description": "Невеликий залишок на рахунку, низька частота операцій і мінімальні обсяги платежів.",
+        "means": {
+          "BALANCE": 181.71,
+          "PURCHASES": 119.36,
+          "ONEOFF_PURCHASES": 69.98,
+          "INSTALLMENTS_PURCHASES": 49.38,
+          "CASH_ADVANCE": 60.34,
+          "PURCHASES_FREQUENCY": 0.13,
+          "CASH_ADVANCE_FREQUENCY": 0.06,
+          "PURCHASES_TRX": 2.94,
+          "CREDIT_LIMIT": 1795.9,
+          "PAYMENTS": 218.26,
+          "MINIMUM_PAYMENTS": 108.28,
+          "PRC_FULL_PAYMENT": 0.09
+        }
+      },
+      "2": {
+        "cluster_id": 2,
+        "title": "Преміальні активні покупці",
+        "count": 561,
+        "share": 46.8,
+        "description": "Високий обсяг і частота покупок, великий кредитний ліміт та висока частка повного погашення.",
+        "means": {
+          "BALANCE": 1418.88,
+          "PURCHASES": 4052.94,
+          "ONEOFF_PURCHASES": 2422.93,
+          "INSTALLMENTS_PURCHASES": 1630.01,
+          "CASH_ADVANCE": 173.38,
+          "PURCHASES_FREQUENCY": 0.87,
+          "CASH_ADVANCE_FREQUENCY": 0.08,
+          "PURCHASES_TRX": 43.06,
+          "CREDIT_LIMIT": 8174.87,
+          "PAYMENTS": 4316.71,
+          "MINIMUM_PAYMENTS": 496.15,
+          "PRC_FULL_PAYMENT": 0.54
+        }
+      }
+    },
+    "consensus": {
+      "0": {
+        "cluster_id": 0,
+        "title": "Клієнти з низькою або нерегулярною активністю",
+        "count": 355,
+        "share": 29.6,
+        "description": "Невеликий залишок на рахунку, низька частота операцій і мінімальні обсяги платежів.",
+        "means": {
+          "BALANCE": 185.0,
+          "PURCHASES": 118.69,
+          "ONEOFF_PURCHASES": 69.59,
+          "INSTALLMENTS_PURCHASES": 49.1,
+          "CASH_ADVANCE": 60.33,
+          "PURCHASES_FREQUENCY": 0.13,
+          "CASH_ADVANCE_FREQUENCY": 0.06,
+          "PURCHASES_TRX": 3.06,
+          "CREDIT_LIMIT": 1798.87,
+          "PAYMENTS": 230.19,
+          "MINIMUM_PAYMENTS": 108.72,
+          "PRC_FULL_PAYMENT": 0.09
+        }
+      },
+      "1": {
+        "cluster_id": 1,
+        "title": "Клієнти з високим залишком заборгованості та зняттям готівки",
+        "count": 281,
+        "share": 23.4,
+        "description": "Значний баланс заборгованості, часте використання кредитних коштів у готівковій формі.",
+        "means": {
+          "BALANCE": 4644.2,
+          "PURCHASES": 352.77,
+          "ONEOFF_PURCHASES": 203.84,
+          "INSTALLMENTS_PURCHASES": 148.93,
+          "CASH_ADVANCE": 2921.92,
+          "PURCHASES_FREQUENCY": 0.21,
+          "CASH_ADVANCE_FREQUENCY": 0.57,
+          "PURCHASES_TRX": 5.79,
+          "CREDIT_LIMIT": 6937.52,
+          "PAYMENTS": 1407.46,
+          "MINIMUM_PAYMENTS": 1617.25,
+          "PRC_FULL_PAYMENT": 0.06
+        }
+      },
+      "2": {
+        "cluster_id": 2,
+        "title": "Преміальні активні покупці",
+        "count": 226,
+        "share": 18.8,
+        "description": "Високий обсяг і частота покупок, великий кредитний ліміт та висока частка повного погашення.",
+        "means": {
+          "BALANCE": 2149.01,
+          "PURCHASES": 6427.82,
+          "ONEOFF_PURCHASES": 4033.01,
+          "INSTALLMENTS_PURCHASES": 2394.81,
+          "CASH_ADVANCE": 250.02,
+          "PURCHASES_FREQUENCY": 0.91,
+          "CASH_ADVANCE_FREQUENCY": 0.08,
+          "PURCHASES_TRX": 57.16,
+          "CREDIT_LIMIT": 12671.85,
+          "PAYMENTS": 6870.46,
+          "MINIMUM_PAYMENTS": 604.27,
+          "PRC_FULL_PAYMENT": 0.8
+        }
+      },
+      "3": {
+        "cluster_id": 3,
+        "title": "Активні регулярні користувачі",
+        "count": 338,
+        "share": 28.2,
+        "description": "Висока частота безготівкових покупок у розстрочку та одноразових оплат при помірному балансі.",
+        "means": {
+          "BALANCE": 927.46,
+          "PURCHASES": 2447.03,
+          "ONEOFF_PURCHASES": 1326.56,
+          "INSTALLMENTS_PURCHASES": 1120.47,
+          "CASH_ADVANCE": 121.99,
+          "PURCHASES_FREQUENCY": 0.85,
+          "CASH_ADVANCE_FREQUENCY": 0.07,
+          "PURCHASES_TRX": 33.59,
+          "CREDIT_LIMIT": 5188.32,
+          "PAYMENTS": 2617.5,
+          "MINIMUM_PAYMENTS": 424.02,
+          "PRC_FULL_PAYMENT": 0.36
+        }
+      }
+    },
+    "bootstrap": {
+      "0": {
+        "cluster_id": 0,
+        "title": "Активні регулярні користувачі",
+        "count": 339,
+        "share": 28.2,
+        "description": "Висока частота безготівкових покупок у розстрочку та одноразових оплат при помірному балансі.",
+        "means": {
+          "BALANCE": 931.27,
+          "PURCHASES": 2446.52,
+          "ONEOFF_PURCHASES": 1322.76,
+          "INSTALLMENTS_PURCHASES": 1123.76,
+          "CASH_ADVANCE": 122.11,
+          "PURCHASES_FREQUENCY": 0.85,
+          "CASH_ADVANCE_FREQUENCY": 0.07,
+          "PURCHASES_TRX": 33.62,
+          "CREDIT_LIMIT": 5192.19,
+          "PAYMENTS": 2628.14,
+          "MINIMUM_PAYMENTS": 425.81,
+          "PRC_FULL_PAYMENT": 0.36
+        }
+      },
+      "1": {
+        "cluster_id": 1,
+        "title": "Клієнти з низькою або нерегулярною активністю",
+        "count": 355,
+        "share": 29.6,
+        "description": "Невеликий залишок на рахунку, низька частота операцій і мінімальні обсяги платежів.",
+        "means": {
+          "BALANCE": 185.0,
+          "PURCHASES": 118.69,
+          "ONEOFF_PURCHASES": 69.59,
+          "INSTALLMENTS_PURCHASES": 49.1,
+          "CASH_ADVANCE": 60.33,
+          "PURCHASES_FREQUENCY": 0.13,
+          "CASH_ADVANCE_FREQUENCY": 0.06,
+          "PURCHASES_TRX": 3.06,
+          "CREDIT_LIMIT": 1798.87,
+          "PAYMENTS": 230.19,
+          "MINIMUM_PAYMENTS": 108.72,
+          "PRC_FULL_PAYMENT": 0.09
+        }
+      },
+      "2": {
+        "cluster_id": 2,
+        "title": "Клієнти з високим залишком заборгованості та зняттям готівки",
+        "count": 281,
+        "share": 23.4,
+        "description": "Значний баланс заборгованості, часте використання кредитних коштів у готівковій формі.",
+        "means": {
+          "BALANCE": 4644.2,
+          "PURCHASES": 352.77,
+          "ONEOFF_PURCHASES": 203.84,
+          "INSTALLMENTS_PURCHASES": 148.93,
+          "CASH_ADVANCE": 2921.92,
+          "PURCHASES_FREQUENCY": 0.21,
+          "CASH_ADVANCE_FREQUENCY": 0.57,
+          "PURCHASES_TRX": 5.79,
+          "CREDIT_LIMIT": 6937.52,
+          "PAYMENTS": 1407.46,
+          "MINIMUM_PAYMENTS": 1617.25,
+          "PRC_FULL_PAYMENT": 0.06
+        }
+      },
+      "3": {
+        "cluster_id": 3,
+        "title": "Преміальні активні покупці",
+        "count": 225,
+        "share": 18.8,
+        "description": "Високий обсяг і частота покупок, великий кредитний ліміт та висока частка повного погашення.",
+        "means": {
+          "BALANCE": 2148.71,
+          "PURCHASES": 6446.28,
+          "ONEOFF_PURCHASES": 4050.77,
+          "INSTALLMENTS_PURCHASES": 2395.52,
+          "CASH_ADVANCE": 250.4,
+          "PURCHASES_FREQUENCY": 0.91,
+          "CASH_ADVANCE_FREQUENCY": 0.08,
+          "PURCHASES_TRX": 57.22,
+          "CREDIT_LIMIT": 12699.56,
+          "PAYMENTS": 6873.34,
+          "MINIMUM_PAYMENTS": 602.37,
+          "PRC_FULL_PAYMENT": 0.8
+        }
+      }
+    },
+    "ae_kmeans": {
+      "0": {
+        "cluster_id": 0,
+        "title": "Клієнти з високим залишком заборгованості та зняттям готівки",
+        "count": 289,
+        "share": 24.1,
+        "description": "Значний баланс заборгованості, часте використання кредитних коштів у готівковій формі.",
+        "means": {
+          "BALANCE": 4533.86,
+          "PURCHASES": 359.74,
+          "ONEOFF_PURCHASES": 215.75,
+          "INSTALLMENTS_PURCHASES": 143.99,
+          "CASH_ADVANCE": 2845.61,
+          "PURCHASES_FREQUENCY": 0.23,
+          "CASH_ADVANCE_FREQUENCY": 0.56,
+          "PURCHASES_TRX": 6.79,
+          "CREDIT_LIMIT": 6905.35,
+          "PAYMENTS": 1459.81,
+          "MINIMUM_PAYMENTS": 1583.22,
+          "PRC_FULL_PAYMENT": 0.06
+        }
+      },
+      "1": {
+        "cluster_id": 1,
+        "title": "Преміальні активні покупці",
+        "count": 228,
+        "share": 19.0,
+        "description": "Високий обсяг і частота покупок, великий кредитний ліміт та висока частка повного погашення.",
+        "means": {
+          "BALANCE": 2131.98,
+          "PURCHASES": 6421.39,
+          "ONEOFF_PURCHASES": 4011.3,
+          "INSTALLMENTS_PURCHASES": 2410.09,
+          "CASH_ADVANCE": 249.34,
+          "PURCHASES_FREQUENCY": 0.91,
+          "CASH_ADVANCE_FREQUENCY": 0.08,
+          "PURCHASES_TRX": 57.06,
+          "CREDIT_LIMIT": 12625.32,
+          "PAYMENTS": 6842.94,
+          "MINIMUM_PAYMENTS": 600.94,
+          "PRC_FULL_PAYMENT": 0.8
+        }
+      },
+      "2": {
+        "cluster_id": 2,
+        "title": "Клієнти з низькою або нерегулярною активністю",
+        "count": 356,
+        "share": 29.7,
+        "description": "Невеликий залишок на рахунку, низька частота операцій і мінімальні обсяги платежів.",
+        "means": {
+          "BALANCE": 199.1,
+          "PURCHASES": 126.08,
+          "ONEOFF_PURCHASES": 74.1,
+          "INSTALLMENTS_PURCHASES": 51.98,
+          "CASH_ADVANCE": 59.83,
+          "PURCHASES_FREQUENCY": 0.13,
+          "CASH_ADVANCE_FREQUENCY": 0.06,
+          "PURCHASES_TRX": 3.05,
+          "CREDIT_LIMIT": 1816.32,
+          "PAYMENTS": 227.24,
+          "MINIMUM_PAYMENTS": 112.67,
+          "PRC_FULL_PAYMENT": 0.09
+        }
+      },
+      "3": {
+        "cluster_id": 3,
+        "title": "Активні регулярні користувачі",
+        "count": 327,
+        "share": 27.2,
+        "description": "Висока частота безготівкових покупок у розстрочку та одноразових оплат при помірному балансі.",
+        "means": {
+          "BALANCE": 925.38,
+          "PURCHASES": 2471.32,
+          "ONEOFF_PURCHASES": 1341.01,
+          "INSTALLMENTS_PURCHASES": 1130.3,
+          "CASH_ADVANCE": 121.36,
+          "PURCHASES_FREQUENCY": 0.85,
+          "CASH_ADVANCE_FREQUENCY": 0.07,
+          "PURCHASES_TRX": 33.43,
+          "CREDIT_LIMIT": 5151.6,
+          "PAYMENTS": 2604.53,
+          "MINIMUM_PAYMENTS": 422.35,
+          "PRC_FULL_PAYMENT": 0.36
+        }
+      }
+    },
+    "dec": {
+      "0": {
+        "cluster_id": 0,
+        "title": "Клієнти з низькою або нерегулярною активністю",
+        "count": 354,
+        "share": 29.5,
+        "description": "Невеликий залишок на рахунку, низька частота операцій і мінімальні обсяги платежів.",
+        "means": {
+          "BALANCE": 181.76,
+          "PURCHASES": 119.02,
+          "ONEOFF_PURCHASES": 69.78,
+          "INSTALLMENTS_PURCHASES": 49.24,
+          "CASH_ADVANCE": 60.17,
+          "PURCHASES_FREQUENCY": 0.13,
+          "CASH_ADVANCE_FREQUENCY": 0.06,
+          "PURCHASES_TRX": 2.94,
+          "CREDIT_LIMIT": 1794.43,
+          "PAYMENTS": 218.11,
+          "MINIMUM_PAYMENTS": 108.44,
+          "PRC_FULL_PAYMENT": 0.09
+        }
+      },
+      "1": {
+        "cluster_id": 1,
+        "title": "Преміальні активні покупці",
+        "count": 227,
+        "share": 18.9,
+        "description": "Високий обсяг і частота покупок, великий кредитний ліміт та висока частка повного погашення.",
+        "means": {
+          "BALANCE": 2142.61,
+          "PURCHASES": 6391.78,
+          "ONEOFF_PURCHASES": 4017.37,
+          "INSTALLMENTS_PURCHASES": 2374.41,
+          "CASH_ADVANCE": 249.93,
+          "PURCHASES_FREQUENCY": 0.91,
+          "CASH_ADVANCE_FREQUENCY": 0.08,
+          "PURCHASES_TRX": 57.25,
+          "CREDIT_LIMIT": 12688.14,
+          "PAYMENTS": 6873.71,
+          "MINIMUM_PAYMENTS": 602.43,
+          "PRC_FULL_PAYMENT": 0.8
+        }
+      },
+      "2": {
+        "cluster_id": 2,
+        "title": "Активні регулярні користувачі",
+        "count": 338,
+        "share": 28.2,
+        "description": "Висока частота безготівкових покупок у розстрочку та одноразових оплат при помірному балансі.",
+        "means": {
+          "BALANCE": 929.34,
+          "PURCHASES": 2452.21,
+          "ONEOFF_PURCHASES": 1325.13,
+          "INSTALLMENTS_PURCHASES": 1127.09,
+          "CASH_ADVANCE": 121.66,
+          "PURCHASES_FREQUENCY": 0.85,
+          "CASH_ADVANCE_FREQUENCY": 0.07,
+          "PURCHASES_TRX": 33.49,
+          "CREDIT_LIMIT": 5149.71,
+          "PAYMENTS": 2608.32,
+          "MINIMUM_PAYMENTS": 424.08,
+          "PRC_FULL_PAYMENT": 0.36
+        }
+      },
+      "3": {
+        "cluster_id": 3,
+        "title": "Клієнти з високим залишком заборгованості та зняттям готівки",
+        "count": 281,
+        "share": 23.4,
+        "description": "Значний баланс заборгованості, часте використання кредитних коштів у готівковій формі.",
+        "means": {
+          "BALANCE": 4644.2,
+          "PURCHASES": 352.77,
+          "ONEOFF_PURCHASES": 203.84,
+          "INSTALLMENTS_PURCHASES": 148.93,
+          "CASH_ADVANCE": 2921.92,
+          "PURCHASES_FREQUENCY": 0.21,
+          "CASH_ADVANCE_FREQUENCY": 0.57,
+          "PURCHASES_TRX": 5.79,
+          "CREDIT_LIMIT": 6937.52,
+          "PAYMENTS": 1407.46,
+          "MINIMUM_PAYMENTS": 1617.25,
+          "PRC_FULL_PAYMENT": 0.06
+        }
+      }
+    }
+  }
+}
